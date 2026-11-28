@@ -42,7 +42,7 @@ class mass():
         pos = object.pos
         mass = object.mass
         angle = math.atan2((pos[0] - self.pos[0]),(pos[1] - self.pos[1]))
-        self.acceleration_mag += mass/(((pos[0]- self.pos[0])**2 + (pos[1]- self.pos[1])**2)**0.5)
+        self.acceleration_mag += G*mass/((pos[0]- self.pos[0])**2 + (pos[1]- self.pos[1])**2)
         self.acceleration_mag = self.acceleration_mag*self.time_step
         self.acceleration = (self.acceleration_mag*math.sin(angle), self.acceleration_mag*math.cos(angle))
 
@@ -51,9 +51,6 @@ class mass():
 
         self.velocity = (self.velocity[0] + self.acceleration[0], self.velocity[1] + self.acceleration[1])
         self.pos = (self.pos[0] + self.velocity[0]*self.time_step, self.pos[1] + self.velocity[1]*self.time_step)
-        
-        self.acceleration_mag = 0
-
 
         self.history_pos["magnitude"].append(mag(self.pos))
         self.history_pos["x"].append(self.pos[0])
@@ -62,6 +59,8 @@ class mass():
         self.history_acceleration["magnitude"].append(self.acceleration_mag)
         self.history_acceleration["x"].append(self.acceleration[0])
         self.history_acceleration["y"].append(self.acceleration[1])
+
+        self.acceleration_mag = 0
 
 
 Black_Hole = mass(pos=(0, 0), velocity=(0, 0), mass=1e3*M_sun)
@@ -75,7 +74,7 @@ print(v)
 
 print(G,Black_Hole.mass)
 
-Star = mass(pos=(0, r), velocity=(v, 0), mass=1*M_sun, time_step=3600)
+Star = mass(pos=(0, r), velocity=(v, 0), mass=1*M_sun, time_step=24*3600)
 
 
 for i in range(1, 1000):
@@ -85,8 +84,13 @@ for i in range(1, 1000):
 
 properties = ""
 
+peeb = {
+    "pos": Star.history_pos,
+    "acc": Star.history_acceleration
+}
+
 with open(f"Star Position{properties}.txt", "x") as f:
-    json.dump(Star.history_pos, f)
+    json.dump(peeb, f)
 
 if graphs:
     # fig, ax = plt.subplots()
