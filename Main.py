@@ -84,13 +84,13 @@ for i in range(1, 1000):
 
 properties = ""
 
-peeb = {
+data = {
     "pos": Star.history_pos,
     "acc": Star.history_acceleration
 }
 
 with open(f"Star Position{properties}.txt", "x") as f:
-    json.dump(peeb, f)
+    json.dump(data, f)
 
 if graphs:
     # fig, ax = plt.subplots()

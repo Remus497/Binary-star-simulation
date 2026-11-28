@@ -15,6 +15,7 @@ clock = pygame.time.Clock()
 FPS = 50
 
 pygame.display.set_caption("Simulation")
+font = pygame.font.Font("font.ttf")
 
 run = True
 
@@ -40,14 +41,16 @@ while run:
     pygame.draw.circle(WIN, (100, 100, 100), (WIDTH/2, HEIGHT/2), 10)
     pygame.draw.circle(WIN, (255, 255, 255), (x[i], y[i]), 10)
 
+    text = font.render(f"{i}", False, (255,255,255))
+
     keys_pressed = pygame.key.get_pressed()
 
     if keys_pressed[pygame.K_n]:
         run = False
 
-    if keys_pressed[pygame.K_RIGHT]:
+    if keys_pressed[pygame.K_RIGHT] and i < len(x)-1:
         i += 1
-    if keys_pressed[pygame.K_LEFT]:
+    if keys_pressed[pygame.K_LEFT] and i > 0:
         i -= 1
     
 
@@ -56,14 +59,12 @@ while run:
             run = False
 
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_GREATER:
+            if event.key == pygame.K_PERIOD and i < len(x)-1:
                 i += 1
-            elif event.key == pygame.K_LESS and i > 0:
+            elif event.key == pygame.K_COMMA and i > 0:
                 i -= 1
-    
-    if i > len(Star_data["pos"]["x"]):
-        run = False
 
+    WIN.blit(text, (10,10))
     pygame.display.flip()
 
     print(i)
