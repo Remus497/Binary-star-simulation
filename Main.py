@@ -2,6 +2,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import math
+import json
 
 graphs = True
 
@@ -20,43 +21,40 @@ class mass():
         self.pos = pos
         self.velocity = velocity
         self.mass = mass
-        self.time_step = time_step #manual
+        self.time_step = time_step
 
         self.acceleration = 0
+        self.acceleration_mag = 0
 
         self.history_pos = {
-            "magnitude": [(pos[0]**2+pos[1]**2)**0.5],
+            "magnitude": [mag(pos)],
             "x": [pos[0]],
             "y": [pos[1]],
         }
-        self.history_time_step = []
+
         self.history_acceleration = {
             "magnitude": [],
             "x": [],
             "y": [],
         }
 
-
-    def step_move(self, pos_other, mass_other):
-        self.acceleration_mag = 0
-
-        angle = math.atan2((pos_other[0] - self.pos[0]),(pos_other[1] - self.pos[1]))
-
-        if type(mass_other) == "tuple":
-            #self.time_step = self.time_step_base*(((pos_other[0][0]- self.pos[0])**2 + (pos_other[0][1]- self.pos[1])**2)**0.5)
-            for i in range(0, len(mass_other)):
-                self.acceleration_mag += mass_other[i]/(((pos_other[i][0]- self.pos[0])**2 + (pos_other[i][1]- self.pos[1])**2)**0.5)
-        else:
-            #self.time_step = self.time_step_base*(((pos_other[0]- self.pos[0])**2 + (pos_other[1]- self.pos[1])**2)**0.5)
-            self.acceleration_mag += mass_other/(((pos_other[0]- self.pos[0])**2 + (pos_other[1]- self.pos[1])**2)**0.5)
+    def accelerate(self, object):
+        pos = object.pos
+        mass = object.mass
+        angle = math.atan2((pos[0] - self.pos[0]),(pos[1] - self.pos[1]))
+        self.acceleration_mag += mass/(((pos[0]- self.pos[0])**2 + (pos[1]- self.pos[1])**2)**0.5)
         self.acceleration_mag = self.acceleration_mag*self.time_step
         self.acceleration = (self.acceleration_mag*math.sin(angle), self.acceleration_mag*math.cos(angle))
 
-        self.pos = (self.pos[0] + self.velocity[0]*self.time_step, self.pos[1] + self.velocity[1]*self.time_step)
-        self.velocity = (self.velocity[0] + self.acceleration[0], self.velocity[1] + self.acceleration[1])
 
+    def step_move(self):
+
+        self.velocity = (self.velocity[0] + self.acceleration[0], self.velocity[1] + self.acceleration[1])
+        self.pos = (self.pos[0] + self.velocity[0]*self.time_step, self.pos[1] + self.velocity[1]*self.time_step)
         
-        #self.history_time_step.append(self.time_step)
+        self.acceleration_mag = 0
+
+
         self.history_pos["magnitude"].append(mag(self.pos))
         self.history_pos["x"].append(self.pos[0])
         self.history_pos["y"].append(self.pos[1])
@@ -69,19 +67,26 @@ class mass():
 Black_Hole = mass(pos=(0, 0), velocity=(0, 0), mass=1e3*M_sun)
 
 v = 100
-r = G*Black_Hole.mass/v
+r = G*Black_Hole.mass/v**2
 
 r = 1e12
+v = (G*Black_Hole.mass/r)**0.5
+print(v)
+
+print(G,Black_Hole.mass)
 
 Star = mass(pos=(0, r), velocity=(v, 0), mass=1*M_sun, time_step=3600)
-
-t = 0
-print(10000/Star.time_step)
 
 
 for i in range(1, 1000):
 
-    Star.step_move((Black_Hole.pos), (Black_Hole.mass))
+    Star.accelerate(Black_Hole)
+    Star.step_move()
+
+properties = ""
+
+with open(f"Star Position{properties}.txt", "x") as f:
+    json.dump(Star.history_pos, f)
 
 if graphs:
     # fig, ax = plt.subplots()
