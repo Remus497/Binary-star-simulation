@@ -28,6 +28,9 @@ class mass():
         self.acceleration = (0,0)
         self.acceleration_mag = 0
 
+        self.E_kinetic = 0
+        self.E_potential = 0
+
         self.history_pos = {
             "magnitude": [mag(pos)],
             "x": [pos[0]],
@@ -40,12 +43,21 @@ class mass():
             "y": [],
         }
 
+        self.history_energy = {
+            "magnitude": [],
+            "virial": [],
+            "kinetic": [],
+            "potential": []
+        }
+
     def accelerate(self, object):
         pos = object.pos
         mass = object.mass
         angle = math.atan2((pos[0] - self.pos[0]),(pos[1] - self.pos[1]))
-        self.acceleration_mag += G*mass/(mag(pos, self.pos)**2)
-        #print(G*mass/(mag(pos, self.pos)**2))
+        r_mag = mag(pos, self.pos)
+        self.E_potential += -G*mass/r_mag
+        self.E_kinetic = 0.5*(mag(self.velocity)**2)*self.mass
+        self.acceleration_mag += G*mass/r_mag**2
         self.acceleration_mag_time = self.acceleration_mag*self.time_step
         self.acceleration = (self.acceleration_mag_time*math.sin(angle), self.acceleration_mag_time*math.cos(angle))
 
@@ -63,9 +75,14 @@ class mass():
         self.history_acceleration["x"].append(self.acceleration[0])
         self.history_acceleration["y"].append(self.acceleration[1])
 
+        self.history_energy["magnitude"].append(self.E_kinetic + self.E_potential)
+        self.history_energy["virial"].append(self.E_potential + 2*self.E_kinetic)
+        self.history_energy["kinetic"].append(self.E_kinetic)
+        self.history_energy["potential"].append(self.E_potential)
+
         self.acceleration_mag = 0
         self.acceleration = (0,0)
-
+        self.E_potential = 0
 
 Black_Hole = mass(pos=(0, 0), velocity=(0, 0), mass=1e3*M_sun)
 
@@ -74,6 +91,8 @@ r = G*Black_Hole.mass/v**2
 
 r = 1e12
 v = (G*Black_Hole.mass/r)**0.5
+period = 2*math.pi*((r**3)/G*M_sun)
+print(period)
 
 Star = mass(pos=(0, r), velocity=(v, 0), mass=1*M_sun, time_step=24*3600)
 
@@ -122,4 +141,21 @@ if graphs:
     fig, ax = plt.subplots()
     ax.plot(Star.history_pos["x"], Star.history_pos["y"])
     plt.show()
+
+    fig, ax = plt.subplots()
+    ax.plot((Star.history_energy["magnitude"]))
+    plt.show()
+
+    fig, ax = plt.subplots()
+    ax.plot((Star.history_energy["virial"]))
+    plt.show()
+
+    fig, ax = plt.subplots()
+    ax.plot((Star.history_energy["kinetic"]))
+    plt.show()
+
+    fig, ax = plt.subplots()
+    ax.plot((Star.history_energy["potential"]))
+    plt.show()
+
 
