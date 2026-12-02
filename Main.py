@@ -55,7 +55,7 @@ class mass():
         mass = object.mass
         angle = math.atan2((pos[0] - self.pos[0]),(pos[1] - self.pos[1]))
         r_mag = mag(pos, self.pos)
-        self.E_potential += -G*mass/r_mag
+        self.E_potential += -G*mass*self.mass/r_mag
         self.E_kinetic = 0.5*(mag(self.velocity)**2)*self.mass
         self.acceleration_mag += G*mass/r_mag**2
         self.acceleration_mag_time = self.acceleration_mag*self.time_step
@@ -84,13 +84,13 @@ class mass():
         self.acceleration = (0,0)
         self.E_potential = 0
 
-Black_Hole = mass(pos=(0, 0), velocity=(0, 0), mass=1e3*M_sun)
+Black_Hole = mass(pos=(0, 0), velocity=(0, 0), mass=0.5*1e3*M_sun)
 
 v = 100
 r = G*Black_Hole.mass/v**2
 
 r = 1e12
-v = (G*Black_Hole.mass/r)**0.5
+v = (G*2*Black_Hole.mass/r)**0.5
 period = 2*math.pi*((r**3)/(G*M_sun*1e3))**0.5
 print(period/(24*3600))
 
@@ -99,7 +99,7 @@ Star = mass(pos=(0, r), velocity=(v, 0), mass=1*M_sun, time_step=24*3600)
 for i in range(1, 1000):
 
     Star.accelerate(Black_Hole)
-    #Star.accelerate(Black_Hole)
+    Star.accelerate(Black_Hole)
     Star.step_move() 
 
 properties = ""
@@ -142,20 +142,20 @@ if graphs:
     ax.plot(Star.history_pos["x"], Star.history_pos["y"])
     plt.show()
 
+    # fig, ax = plt.subplots()
+    # ax.plot((Star.history_energy["magnitude"]))
+    # plt.show()
+
     fig, ax = plt.subplots()
-    ax.plot((Star.history_energy["magnitude"]))
+    ax.plot((Star.history_energy["virial"]))
     plt.show()
 
-    # fig, ax = plt.subplots()
-    # ax.plot((Star.history_energy["virial"]))
-    # plt.show()
+    fig, ax = plt.subplots()
+    ax.plot((Star.history_energy["kinetic"]))
+    plt.show()
 
-    # fig, ax = plt.subplots()
-    # ax.plot((Star.history_energy["kinetic"]))
-    # plt.show()
-
-    # fig, ax = plt.subplots()
-    # ax.plot((Star.history_energy["potential"]))
-    # plt.show()
+    fig, ax = plt.subplots()
+    ax.plot((Star.history_energy["potential"]))
+    plt.show()
 
 
