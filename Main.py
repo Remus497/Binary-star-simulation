@@ -3,6 +3,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import math
 import json
+import time
+
 
 graphs = True
 
@@ -12,8 +14,8 @@ G = 6.67430e-11
 AU = 1.495978707e11
 M_sun = 1.988416e30
 
-def mag(tuple):
-    return (tuple[0]**2+tuple[1]**2)**0.5
+def mag(tuple, offset = (0,0)):
+    return ((tuple[0]-offset[0])**2+(tuple[1]-offset[1])**2)**0.5
 
 
 class mass():
@@ -23,7 +25,7 @@ class mass():
         self.mass = mass
         self.time_step = time_step
 
-        self.acceleration = 0
+        self.acceleration = (0,0)
         self.acceleration_mag = 0
 
         self.history_pos = {
@@ -42,9 +44,10 @@ class mass():
         pos = object.pos
         mass = object.mass
         angle = math.atan2((pos[0] - self.pos[0]),(pos[1] - self.pos[1]))
-        self.acceleration_mag += G*mass/((pos[0]- self.pos[0])**2 + (pos[1]- self.pos[1])**2)
-        self.acceleration_mag = self.acceleration_mag*self.time_step
-        self.acceleration = (self.acceleration_mag*math.sin(angle), self.acceleration_mag*math.cos(angle))
+        self.acceleration_mag += G*mass/(mag(pos, self.pos)**2)
+        #print(G*mass/(mag(pos, self.pos)**2))
+        self.acceleration_mag_time = self.acceleration_mag*self.time_step
+        self.acceleration = (self.acceleration_mag_time*math.sin(angle), self.acceleration_mag_time*math.cos(angle))
 
 
     def step_move(self):
@@ -61,6 +64,7 @@ class mass():
         self.history_acceleration["y"].append(self.acceleration[1])
 
         self.acceleration_mag = 0
+        self.acceleration = (0,0)
 
 
 Black_Hole = mass(pos=(0, 0), velocity=(0, 0), mass=1e3*M_sun)
@@ -70,17 +74,14 @@ r = G*Black_Hole.mass/v**2
 
 r = 1e12
 v = (G*Black_Hole.mass/r)**0.5
-print(v)
-
-print(G,Black_Hole.mass)
 
 Star = mass(pos=(0, r), velocity=(v, 0), mass=1*M_sun, time_step=24*3600)
-
 
 for i in range(1, 1000):
 
     Star.accelerate(Black_Hole)
-    Star.step_move()
+    #Star.accelerate(Black_Hole)
+    Star.step_move() 
 
 properties = ""
 
@@ -89,13 +90,14 @@ data = {
     "acc": Star.history_acceleration
 }
 
-with open(f"Star Position{properties}.txt", "x") as f:
+with open(f"Star Position{properties}.txt", "w") as f:
     json.dump(data, f)
 
+
 if graphs:
-    # fig, ax = plt.subplots()
-    # ax.plot((Star.history_acceleration["magnitude"]))
-    # plt.show()
+    fig, ax = plt.subplots()
+    ax.plot((Star.history_acceleration["magnitude"]))
+    plt.show()
 
     # fig, ax = plt.subplots()
     # ax.plot((Star.history_acceleration["x"]))
@@ -105,9 +107,9 @@ if graphs:
     # ax.plot((Star.history_acceleration["y"]))
     # plt.show()
 
-    # fig, ax = plt.subplots()
-    # ax.plot((Star.history_pos["magnitude"]))
-    # plt.show()
+    fig, ax = plt.subplots()
+    ax.plot((Star.history_pos["magnitude"]))
+    plt.show()
 
     # fig, ax = plt.subplots()
     # ax.plot((Star.history_pos["x"]))
@@ -121,6 +123,3 @@ if graphs:
     ax.plot(Star.history_pos["x"], Star.history_pos["y"])
     plt.show()
 
-    # fig, ax = plt.subplots()
-    # ax.plot((Star.history_time_step))
-    # plt.show()
