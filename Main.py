@@ -91,8 +91,8 @@ r = G*Black_Hole.mass/v**2
 
 r = 1e12
 v = (G*Black_Hole.mass/r)**0.5
-period = 2*math.pi*((r**3)/G*M_sun)
-print(period)
+period = 2*math.pi*((r**3)/(G*M_sun*1e3))**0.5
+print(period/(24*3600))
 
 Star = mass(pos=(0, r), velocity=(v, 0), mass=1*M_sun, time_step=24*3600)
 
@@ -146,16 +146,16 @@ if graphs:
     ax.plot((Star.history_energy["magnitude"]))
     plt.show()
 
-    fig, ax = plt.subplots()
-    ax.plot((Star.history_energy["virial"]))
-    plt.show()
+    # fig, ax = plt.subplots()
+    # ax.plot((Star.history_energy["virial"]))
+    # plt.show()
 
-    fig, ax = plt.subplots()
-    ax.plot((Star.history_energy["kinetic"]))
-    plt.show()
+    # fig, ax = plt.subplots()
+    # ax.plot((Star.history_energy["kinetic"]))
+    # plt.show()
 
-    fig, ax = plt.subplots()
-    ax.plot((Star.history_energy["potential"]))
-    plt.show()
+    # fig, ax = plt.subplots()
+    # ax.plot((Star.history_energy["potential"]))
+    # plt.show()
 
 
