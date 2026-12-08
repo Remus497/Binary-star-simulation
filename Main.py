@@ -96,29 +96,46 @@ class mass():
         self.acceleration = (0,0,0)
         self.E_potential = 0
 
-Black_Hole = mass(pos=(0, 0, 0), velocity=(0, 0, 0), mass=0.5*1e3*M_sun)
+Initial_parameters = {
+    "time_step": 3600/10,
+    "BH_Mass": 1e3*M_sun,
+    "radius_pericentre": None,
+    "velocity": None,
+    "eccentricity": None
+}
 
-v = 100
-r = G*Black_Hole.mass/v**2
+
+Black_Hole = mass(pos=(0, 0, 0), velocity=(0, 0, 0), mass=Initial_parameters["BH_Mass"], time_step=Initial_parameters["time_step"])
 
 r = 1e12
-v = (G*2*Black_Hole.mass/r)**0.5
+v = (G*Black_Hole.mass/r)**0.5
 period = 2*math.pi*((r**3)/(G*M_sun*1e3))**0.5
 print(period/(24*3600))
 
-Star = mass(pos=(0, 0, r), velocity=(v, 0, 0), mass=1*M_sun, time_step=6*3600)
+Star = mass(pos=(0, r, 0), velocity=(v, 0, 0), mass=1*M_sun, time_step=Initial_parameters["time_step"])
+tar = mass(pos=(0,1e10,0), velocity=(0,0,0), mass=0.5*M_sun)
 
-for i in tqdm(range(1, 100000)):
+for i in tqdm(range(1, 1000000)):
 
     Star.accelerate(Black_Hole)
-    Star.accelerate(Black_Hole)
-    Star.step_move() 
+    Star.accelerate(tar)
+    Star.step_move()
 
 properties = ""
 
 data = {
-    "pos": Star.history_pos,
-    "acc": Star.history_acceleration
+    "BH": {
+        "pos": Black_Hole.history_pos,
+        "acc": Black_Hole.history_acceleration
+    },
+    "Star1": {
+        "pos": Star.history_pos,
+        "acc": Star.history_acceleration
+    },
+    "Star2": {
+        "pos": tar.history_pos,
+        "acc": tar.history_acceleration
+    }
 }
 
 with open(f"Star Position{properties}.txt", "w") as f:
@@ -128,6 +145,7 @@ with open(f"Star Position{properties}.txt", "w") as f:
 if graphs:
     fig, ax = plt.subplots()
     ax.plot((Star.history_acceleration["magnitude"]))
+    ax.set_title("accleration magnitude")
     plt.show()
 
     # fig, ax = plt.subplots()
@@ -140,10 +158,12 @@ if graphs:
 
     fig, ax = plt.subplots()
     ax.plot((Star.history_acceleration["z"]))
+    ax.set_title("z acceleration")
     plt.show()
 
     fig, ax = plt.subplots()
     ax.plot((Star.history_pos["magnitude"]))
+    ax.set_title("Star position magnitude")
     plt.show()
 
     # fig, ax = plt.subplots()
@@ -156,19 +176,22 @@ if graphs:
 
     fig, ax = plt.subplots()
     ax.plot((Star.history_pos["z"]))
+    ax.set_title("z")
     plt.show()
 
     fig, ax = plt.subplots()
     ax.plot(Star.history_pos["x"], Star.history_pos["y"])
+    ax.set_title("x against y")
     plt.show()
 
     # fig, ax = plt.subplots()
     # ax.plot((Star.history_energy["magnitude"]))
     # plt.show()
 
-    # fig, ax = plt.subplots()
-    # ax.plot((Star.history_energy["virial"]))
-    # plt.show()
+    fig, ax = plt.subplots()
+    ax.plot((Star.history_energy["virial"]))
+    ax.set_title("Virial energy")
+    plt.show()
 
     # fig, ax = plt.subplots()
     # ax.plot((Star.history_energy["kinetic"]))
