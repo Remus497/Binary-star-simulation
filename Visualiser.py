@@ -21,15 +21,23 @@ run = True
 play = False
 
 with open(f"{data}.txt", "r") as f:
-    Star_data = (json.load(f))
+    data = (json.load(f))
 
-def normalise(data, start):
-    ndx = list(map(lambda q: start*q/data["magnitude"][0] + WIDTH/2, data["x"]))
-    ndy = list(map(lambda q: start*q/data["magnitude"][0] + HEIGHT/2, data["y"]))
+BH_data = data["BH"]
+tar_data = data["Star2"]
+Star_data = data["Star1"]
+
+def normalise(data, data_nomaliser, start):
+    ndx = list(map(lambda q: start*q/data_nomaliser["magnitude"][0] + WIDTH/2, data["x"]))
+    ndy = list(map(lambda q: start*q/data_nomaliser["magnitude"][0] + HEIGHT/2, data["y"]))
     return ndx, ndy
 
+BH_x, BH_y = normalise(BH_data["pos"], Star_data["pos"], 300)
+tar_x, tar_y = normalise(tar_data["pos"], Star_data["pos"], 300)
+x, y = normalise(Star_data["pos"], Star_data["pos"], 300)
 
-x, y = normalise(Star_data["pos"], 300)
+
+# print(BH_x)
 
 step = 1
 i = 0
@@ -39,9 +47,19 @@ while run:
 
     clock.tick(FPS)
 
-    pygame.draw.circle(WIN, (100, 100, 100), (WIDTH/2, HEIGHT/2), 10)
+    if len(BH_x) == 1:
+        pygame.draw.circle(WIN, (100, 100, 100), (BH_x[0], BH_y[0]), 10)
+    else:
+        pygame.draw.circle(WIN, (100, 100, 100), (BH_x[i], BH_y[i]), 10)
+
+    if len(tar_x) == 1:
+        pygame.draw.circle(WIN, (0, 255, 0), (tar_x[0], tar_y[0]), 10)
+    else:
+        pygame.draw.circle(WIN, (0, 255, 0), (tar_x[i], tar_y[i]), 10)
+    
     pygame.draw.circle(WIN, (255, 255, 255), (x[i], y[i]), 10)
 
+    pygame.draw.circle(WIN, "red", (WIDTH/2, HEIGHT/2), 1, 1)
     pygame.draw.circle(WIN, "red", (WIDTH/2, HEIGHT/2), 300, 1)
 
     text = font.render(f"{i}", False, (255,255,255))
